@@ -1,0 +1,77 @@
+\ProvidesPackage{matexmatix}[v0.2.1 MaTeXmatiX]
+
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{amsfonts}
+\RequirePackage{bm}
+
+% For upright greek
+\RequirePackage{alphabeta} 
+
+% Basic Symbols
+\providecommand{\C}{\mathbb{C}}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\N}{\mathbb{N}}
+\providecommand{\Z}{\mathbb{Z}}
+
+% Font Shorthands
+
+% Font Styles
+\providecommand{\vi}[1]{\boldsymbol{#1}} % vector or matrix
+\providecommand{\dvi}[1]{\dot{\vi{#1}}} % differentiated vector or matrix
+
+\providecommand{\rnd}[1]{\textnormal{#1}} % random variable
+\providecommand{\vr}[1]{\textnormal{\textbf{#1}}} % random vector or matrix
+\providecommand{\dvr}[1]{\dot{\vr{#1}}} % differentiated vector or matrix
+
+\providecommand{\oper}[1]{\mathsf{#1}} % operator
+
+% Encapsulating Objects
+\providecommand{\set}[1]{\left\{#1\right\}}
+\providecommand{\brackets}[1]{\left( #1 \right)}
+\providecommand{\parentheses}[1]{\left[ #1 \right]}
+
+% Symbol Shorthands
+\providecommand{\vf}{\varphi}
+\providecommand{\ve}{\varepsilon}
+\providecommand{\ee}{\mathrm{e}}
+
+% Misc. Functions
+\providecommand{\identity}{\mathrm{id}}
+\providecommand{\II}{\Pi}
+\providecommand{\orderproduct}[2]{\left [\prod_{t_0}^{t,#2}{#1}\right]}
+
+
+
+% Linear Algebra
+\providecommand{\tr}{\top}
+\providecommand{\Tr}{^\tr}
+\providecommand{\pinv}{\dagger}
+\providecommand{\Pinv}{^\dagger}
+\providecommand{\mtr}[1]{\begin{pmatrix}#1\end{pmatrix}}
+\providecommand{\bmtr}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\providecommand{\identMat}{\vi I}
+\providecommand{\zeroMat}{\vi O}
+\providecommand{\scal}[2]{\langle #1, #2 \rangle}
+\providecommand{\dotp}{\cdot}
+\providecommand{\crossp}{\times}
+
+% Differentiation
+\providecommand{\dd}{\mathrm{d}}
+\providecommand{\sdd}{\,\mathrm{d}}
+\providecommand{\partialDeriv}[2]{\frac {\partial #1} {\partial #2}}
+\providecommand{\npartialDeriv}[3]{\partialDeriv{^{#1} #2} {#3^{#1}}}
+\providecommand{\partialOp}[1]{\frac {\partial} {\partial #1}}
+\providecommand{\npartialOp}[2]{\frac {\partial^{#1}} {\partial #2^{#1}}}
+\providecommand{\pDeriv}[2]{\partialDeriv{#1}{#2}}
+\providecommand{\npDeriv}[3]{\npartialDeriv{#1}{#2}{#3}}
+\providecommand{\deriv}[2]{\frac {\dd #1} {\dd #2}}
+\providecommand{\nderiv}[3]{\frac {\dd^{#1} #2} {\dd #3^{#1}}}
+\providecommand{\derivOp}[1]{\frac {\dd} {\dd #1}\,}
+\providecommand{\nderivOp}[2]{\frac {\dd^{#1}} {\dd #2^{#1}}\,}
+
+% Metric spaces
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+% Matrix exponetial
+\providecommand{\oexp}[1]{\mathrm{oexp}\left ( #1 \right)}

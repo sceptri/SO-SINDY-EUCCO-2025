@@ -1,0 +1,180 @@
+% Written by Kristian Bredies and Dirk Lorenz, 2005-2008
+%            Kristian Bredies, 2008-2009
+%            Christian Clason, 2014,2021
+
+\newif\ifbeamer@theme@german
+\DeclareOptionBeamer{german}{\beamer@theme@germantrue}
+\ProcessOptionsBeamer
+
+%% define fonts
+\setbeamerfont{title}{series=\bfseries}
+\setbeamerfont{titlelike}{parent=title}
+\setbeamerfont{frametitle}{parent=title}
+\setbeamerfont{framesubtitle}{parent=title}
+\setbeamerfont{frametitle continuation}{parent=title}
+\setbeamerfont{title in head/foot}{series=\mdseries}
+
+\newlength{\logoheight}
+\setlength{\logoheight}{1.5cm}
+\newlength{\logoheightsmall}
+\setlength{\logoheightsmall}{.5cm}
+
+\newlength{\beamermargin}
+\setlength{\beamermargin}{4mm}
+
+\mode<presentation>
+
+\pgfdeclareimage[height=\logoheightsmall]{logo_uni_graz}{logo_uni_graz}
+
+\ifbeamer@theme@german
+    \pgfdeclareimage[height=\logoheight]{logo_idea_lab_uni_graz}{logo_idea_lab_uni_graz_de}
+\else
+    \pgfdeclareimage[height=\logoheight]{logo_idea_lab_uni_graz}{logo_idea_lab_uni_graz_en}
+\fi
+
+\def\sponsorlogos{}
+\newcommand{\sponsors}[1]{\def\sponsorlogos{#1}}
+
+\newcommand{\website}{\@dblarg\beamer@website}
+\long\def\beamer@website[#1]#2{%
+	\def\insertwebsite{#2}  %
+	\def\insertshortwebsite{#1}%
+}
+\website{}
+
+%% title slide: left-justified
+\setbeamertemplate{title}{
+    \raggedright%
+    \linespread{1.0}%
+    \inserttitle%
+    \par%
+    \vspace*{0.35em}
+}
+\setbeamertemplate{subtitle}{
+    \raggedright%
+    \normalfont%
+    \insertsubtitle%
+    \par%
+%    \vspace*{0.5em}
+}
+\setbeamertemplate{author}{
+    \vspace*{1em}
+    \insertauthor%
+    \par%
+    \vspace*{0.5em}
+}
+\setbeamertemplate{date}{
+    \vspace*{2.5mm}
+    \insertdate%
+    \par%
+}
+\setbeamertemplate{institute}{
+    \insertinstitute%
+    \par%
+}
+\setbeamertemplate{title page}{%
+	\begin{picture}(0,0)
+	    \ifx\sponsorlogos\@empty\else%
+	        \begin{tikzpicture}[remember picture,overlay]%
+	            \node[anchor=south east,yshift=\beamermargin,xshift=-\beamermargin,inner sep=0,outer sep=0] at (current page.south east) {%
+	                \foreach \img in \sponsorlogos {%
+	                    \hspace{1ex}%
+	                    \includegraphics[height=0.66cm]{\img}%
+	                }%
+	            };%
+	        \end{tikzpicture}%
+	    \fi%
+	    \begin{tikzpicture}[remember picture,overlay]
+	    	\node[anchor=north east,yshift=-\beamermargin,xshift=-\beamermargin,inner sep=0,outer sep=0] at (current page.north east) {%
+				\pgfuseimage{logo_idea_lab_uni_graz}
+	    	};%
+	    \end{tikzpicture}%
+		\put(0,5){
+		    \parbox[t]{\textwidth}{
+%		    	\ifx\inserttitlegraphic\@empty\else\usebeamertemplate*{title graphic}\fi
+%		        \vfill%
+		        \ifx\inserttitle\@empty\else\usebeamertemplate*{title}\fi
+		        \ifx\insertsubtitle\@empty\else\usebeamertemplate*{subtitle}\fi
+		        \ifx\beamer@shortauthor\@empty\else\usebeamertemplate*{author}\fi
+		        \ifx\insertinstitute\@empty\else\usebeamertemplate*{institute}\fi
+		        \ifx\insertdate\@empty\else\usebeamertemplate*{date}\fi
+		    }
+		}
+	\end{picture}
+}
+
+%% header
+\defbeamertemplate*{frametitle}{idealab theme}[1][left]{
+    \@tempswafalse%
+    \ifbeamercolorempty[bg]{frametitle}{}{\nointerlineskip}%
+    \vspace*{\beamermargin-1.5mm}%}
+    \hspace*{\beamermargin}%
+    \begin{tikzpicture}[remember picture,overlay]
+    	\node[anchor=north east,yshift=-\beamermargin+1.5mm,xshift=-\beamermargin,inner sep=0,outer sep=0] at (current page.north east) {%
+    		\pgfuseimage{logo_uni_graz}
+    	};%
+    \end{tikzpicture}%
+    \begin{beamercolorbox}[#1,wd=\paperwidth]{frametitle}
+	    \if@tempswa\else\csname beamer@fte#1\endcsname\fi{%
+	    \usebeamerfont{frametitle}\insertframetitle\par}%
+	    {%
+	    	\ifx\insertframesubtitle\@empty%
+	    	\else%
+	        	{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+				\vskip-0.125cm%
+			\fi
+	    }%
+		\if@tempswa\else\vskip-.3cm\fi% set inside beamercolorbox... evil here...
+		{\color{unigraz}\rule{\paperwidth-2\beamermargin}{2pt}}
+		\vskip0.5mm
+	\end{beamercolorbox}%
+	\vskip-0.25cm%
+}
+
+%% content
+\setbeamersize
+{
+	text margin left=1.5\beamermargin,
+	text margin right=1.5\beamermargin,
+}
+
+%% footer
+% sections and slide numbers in footer, no navigation symbols!
+\newcommand*{\spacingabovefootline}{\vskip1mm}
+\newcommand*{\spacingbelowfootline}{\vskip1mm}
+
+\def\footlinecontentleft{%
+	\insertshorttitle%
+}
+
+\def\footlinecontentcenter{
+	\ifx\insertshortwebsite\@empty%
+	\else
+		\insertshortwebsite
+	\fi
+}
+
+\def\footlinecontentright{
+	\insertshortauthor%
+}
+
+\def\beamer@theme@footline@number{%
+    {\usebeamercolor[fg]{page number in head/foot}\insertframenumber\,/\,\inserttotalframenumber}%
+}
+\defbeamertemplate*{navigation symbols}{ude theme}{}
+
+\defbeamertemplate*{footline}{idealab theme}{%
+    {\hspace*{\beamermargin}{\color{gray2}\rule{\paperwidth-2\beamermargin}{0.5pt}}}%
+	\spacingabovefootline
+    \hspace{\beamermargin}%
+	\footlinecontentleft%
+	\hfill%
+	\footlinecontentcenter%
+	\hfill%
+	\footlinecontentright%
+    \hspace{0.25cm}\parbox{0.5cm}{\raggedleft\insertframenumber}%
+    \hspace*{\beamermargin}%
+    \spacingbelowfootline
+}
+
+\mode<all>

@@ -1,0 +1,427 @@
+\documentclass[aspectratio=169]{beamer}
+% IDea_Lab theme: font=fira (default), noto, myriad (requires separate install)
+\usetheme[font=fira]{idealab}
+
+\usepackage[centercolon]{mathtools}
+\mathtoolsset{showonlyrefs, showmanualtags}
+\usepackage{xcolor}
+\setcounter{MaxMatrixCols}{20}
+
+\usepackage{graphicx}
+\usepackage{matexmatix}
+
+\newcommand{\reg}{_{\mathrm{r}}}
+\newcommand{\meas}{_{\mathrm{m}}}
+\newcommand{\lagr}{\mathcal{L}}
+\newcommand{\RK}{_\mathrm{RK4}}
+
+% mention SINDy is typically for autonomous system
+% trajectory of a ball and some force influencing that
+% 2 slides motivation (to do it thouroughly?)
+% Introduce lagrange multipliers more slowly
+% Talk first about IC then EC
+% write min_{Xi, x} (and add it L)
+% Remove the Lagrangian approach (and)
+% Give more structure to the entire talk - emphasize the sections
+% slide 15 dt missing)
+% add pauses to the presentations
+% compare RK SINDy to DMD
+% fix numerical differentiation  to integration on RK SINDy
+
+%======================================================================
+
+\title{Derivative-free Sparse Identification of Nonlinear Dynamics}
+
+% TODO: Change me!
+%\subtitle{A nice talk for a nice audience}
+
+\author[\structure{stepan.zapadlo}@uni-graz.at]{%
+    \textbf{Štěpán Zapadlo}\inst{1}
+    \and
+    Sébastien Court\inst{2}
+}
+
+\institute{%
+    \inst{1}IDea\_Lab, University of Graz\\
+    \inst{2}Department of mathematics \& Digital Science Center, University of Innsbruck
+}
+
+\date{%
+    \structure{European Conference on Computational Optimization 2025}\\
+    Alpen-Adria-Universität Klagenfurt, September 29, 2025
+}
+
+\website[idea-lab.uni-graz.at]{https://idea-lab.uni-graz.at}
+
+% optional: list of sponsor logos: comma-separated list of image file names
+%\sponsors{logo_uni_graz,logo_idea_lab_uni_graz_de,logo_uni_graz,logo_fwf}
+\sponsors{logo_uni_graz}
+
+\begin{document}
+
+%======================================================================
+
+\frame[plain]{\titlepage}
+
+\frame[plain]{\tableofcontents}
+
+\section{Motivation \& Introduction}
+
+\begin{frame}
+	\frametitle{Motivation}
+	\vfill
+	\emph{TODO: Add some very cool intro pictures...}
+	\vfill
+\end{frame}
+
+\begin{frame}
+	\frametitle{Library-based System Identification}
+
+	\begin{itemize}
+		\item Assume the underlying system is governed by
+		\begin{equation}
+			\derivOp t \vi x(t) = \vi f(x(t)),
+		\end{equation}
+		where $\vi f \in \mathcal C(\R^n, \R^n)$.
+		\item Construct a library of candidate functions (hopefully) useful to describe the dynamics
+		\begin{equation}
+			 \begin{matrix}
+				&& {\color{gray} \theta_1(\vi x)} & & & & {\color{gray} \cdots} & & & & {\color{gray} \theta_p(\vi x)} & \\
+				&\vi \Theta(\vi x) = \big[\hspace{-0.4cm} & 1 & \dots & x_i & \dots & P_d(\vi x) & \dots & \sin(x_j) & \dots & g(\vi x) & \hspace{-0.4cm}\big]\Tr.
+			\end{matrix}
+		\end{equation} 
+		\item Attempt to approximate $\vi f$ by a linear combination of the library functions
+		\begin{equation} \label{eq:library-approximation}
+			\vi f(\vi x) \approx \vi f_{\vi \Xi}(\vi x) = \vi \Xi \vi \Theta(\vi x), \tag{LA}
+		\end{equation}
+		where $\vi \Xi \in \R^{n \times p}$ is the coefficient matrix.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Sparse Identification of Nonlinear Dynamics (SINDy)}
+	
+	\begin{itemize}
+		% TODO: Add citation
+		\item Translates \eqref{eq:library-approximation} into $n$-dimensional regularized linear regression
+		\begin{equation} \label{eq:sindy}
+			\min_{\vi \Xi} \frac 1 2 \norm{\dvi X - \vi \Xi \vi \Theta(\vi X)}_2^2 + \alpha\reg R(\vi \Xi), \tag{SINDy}
+		\end{equation}
+		where
+		\begin{itemize}
+			\item $\vi X, \dvi X \in \R^{n \times N}$ are the state measurements and their derivatives,
+			\item $R$ is a regularizer promoting sparsity of coefficients (for easier interpretability).
+		\end{itemize}
+		\item Multiple algorithms to solve \eqref{eq:sindy}:
+		\begin{itemize}
+			\item \textbf{ADMM} for $R(\cdot) = \norm{\cdot}_1$ -- \eqref{eq:sindy} becomes problem of LASSO regression,
+			\item \textbf{STLS} -- repeatedly solves \eqref{eq:sindy} without regularization, each time leaving out coefficients $\Xi_{ij}$, such that $|\Xi_{ij}| < \tau$
+			\item \textbf{SR3} -- uses ADMM-like method to solve a relaxed version of \eqref{eq:sindy}
+			$$
+			\min_{\vi \Xi, \vi W} \frac 1 2 \norm{\dvi X - \vi \Xi \vi \Theta(\vi X)}_2^2 + \alpha\reg R(\vi W) + \frac {\alpha_{\mathrm{SR3}}} 2 \norm{\vi \Xi  - \vi W}_2^2.
+			$$
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Remarks on SINDy}
+	Positives:
+	\begin{itemize}
+		\item[\Large\color{green} \textbf{+}] Often results in \emph{interpretable} models.  
+		\item[\Large\color{green} \textbf{+}] Computational tractability due to regularized linear regression formulation.
+	\end{itemize}
+	Negatives:
+	\begin{itemize}
+		\item[\Large\color{red} \textbf{-}] No concrete guidance on the contents of the library $\vi \Theta(\vi x)$.
+		\item[\Large\color{red} \textbf{-}] Incorrectly chosen $\vi \Theta(\vi x)$ might not be able to (sparsely) approximate $\vi f$. 
+		\item[\Large\color{red} \textbf{-}] Necessity to obtain the derivatives of the state variables:
+		\begin{itemize}
+			\item Finite differences highly susceptible to noise in the input data.
+			\item Regularized numerical differentiation schemes, such as \emph{Total Variation Regularized Numerical Differentiation} (TVDiff), typically work better.
+			\item For high-frequency oscillatory systems numerical differentiation might be problematic with lower sampling rates in $\vi X$.
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\section{Existing Methods}
+
+\begin{frame}
+	\frametitle{Runge-Kutta SINDy I}
+	\begin{itemize}
+		\item Assume the state is measured at times $\mathcal T = \set{t_0, \dots, t_N}$ and let
+		$$
+		\vi X := \bmtr{\vi x(t_1) & \cdots & \vi x(t_N)}
+		$$
+		\item Avoid discrepancy in \eqref{eq:sindy} with respect to the state derivatives $\dvi X$ by applying numerical differentiation scheme to $\vi f_{\vi \Xi}$
+		$$
+		\derivOp{t} \vi x(t) = \vi f_{\vi \Xi}(\vi x(t)) \implies \vi x(t_{k+1}) \approx \oper F\RK(\vi f_{\vi \Xi}, \vi x(t_k), \Delta t_k) = \vi x(t_k) + \frac 1 6 \Delta t_k (\vi k_1 + 2\vi k_2 + 2 \vi k_3 + \vi k_4),
+		$$
+		where
+		$$
+		\vi k_1 = \vi f_{\vi \Xi}(\vi x(t_k)), \quad \vi k_2 = \vi f_{\vi \Xi}\brackets{
+			\vi x(t_k) + \frac {\Delta t_k} 2 \vi k_1
+		}, \quad \vi k_3 = \vi f_{\vi \Xi} \brackets{
+			\vi x(t_k) + \frac {\Delta t_k} 2 \vi k_2
+		}, \quad \vi k_4 = \vi f_{\vi \Xi}(\vi x(t_k) + \Delta t_k \vi k_3)
+		$$
+		\item Typically explicit Runge-Kutta 4th-order method is used (shown above), but other possibilities include implicit Runge-Kutta and linear multistep methods
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Runge-Kutta SINDy II}
+
+	\begin{itemize}
+		\item Advance $\vi X$ using $\oper F\RK$, i.e.,
+		$$
+		\vi X_{\oper F}(\vi f) = \bmtr{
+			\oper F\RK(\vi f, \vi x(t_0), \Delta t_0) & \cdots & \oper F\RK(\vi f, \vi x(t_{N-1}), \Delta t_{N - 1})
+		}
+		$$
+		\item We can reformulate \eqref{eq:sindy} as
+		\begin{equation}
+			\min_{\vi \Xi} \frac 1 2 \norm{\vi X - \vi X_{\oper F}(\vi f_{\vi \Xi})}_2^2 + \alpha\reg R(\vi \Xi) \tag{RK} \label{eq:rk4-sindy}
+		\end{equation}
+		\item Minimization problem \eqref{eq:rk4-sindy} is nonlinear, solved with, e.g., (stochastic) gradient descent and fixed cut-off thresholding
+		\item Robustness to noise can be improved by adding discrepancy term with back-in-time advance (using $-\Delta t_i$ for $\oper F\RK$)
+		\item Unlike in \eqref{eq:sindy}, the library $\vi \Theta(\cdot)$ must be differentiable
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Weak-form SINDy}
+
+	\begin{itemize}
+		\item Assume continuous measurements $\vi x\meas \in L^2([0,T], \R^n)$ (possibly subject to noise)
+		\item Instead of standard formulation $\derivOp{t} \vi x\meas(t) = \vi f_{\vi \Xi}(\vi x\meas(t))$, introduce a (fixed) set of $M$ \emph{test functions}
+		$$
+			\set{\phi_i(t)}_{i = 1}^M, \quad \phi_i \in L^2([0,T], \R)
+		$$
+		\item Typically, polynomial splines or Fourier modes (sines and cosines with varying frequencies) are chosen
+		\item Let $z_{ij} := \dot{x}_{\mathrm{m}_i} \dotp \phi_j$ with $f \dotp g = \int_0^T f(t) g(t) \sdd t$, then also
+		$$
+			z_{ij} = \parentheses{x_{\mathrm{m}_i}(t) \phi_j(t)}_0^T - x_{\mathrm{m}_i} \cdot \dot{\phi}_j
+		$$
+		\item Lastly, $\Psi_{jk} := \theta_j(x\meas) \dotp \phi_k$ produces
+		$$
+		\vi z_i = \vi \Xi_{i, \cdot} \vi \Psi, \quad i = 1, \dots, n
+		$$
+		\item Note that the inner products are evaluated by numerical integration on the set of times $\mathcal T$ 
+	\end{itemize}
+\end{frame}
+
+\section{State-Optimized SINDy}
+
+\begin{frame}
+	\frametitle{State-Optimized SINDy (SO-SINDy) Formulation}
+
+	\begin{itemize}
+		\item Assume again continuous measurements $\vi x\meas \in L^2([0,T], \R^n)$ and candidate trajectory $\vi x \in L^2([0,T], \R^n)$.
+		\item We propose translating \eqref{eq:library-approximation} into a more general formulation than \eqref{eq:sindy}
+		\begin{equation}
+			\min_{\vi \Xi} \frac 1 2 \norm{\vi x - \vi x\meas}_2^2 + \alpha\reg R(\vi \Xi) = \min_{\vi \Xi} L(\vi \Xi), \tag{P} \label{eq:so-sindy-loss}
+		\end{equation}
+		subject to one of the following constraints $\forall t \in [0, T]$:
+		\begin{itemize}
+			\item Constraint \textbf{implicitly} defining state -- more general, theoretically noise robust:
+			\begin{equation}
+				\derivOp t {\color{red}\vi x(t)} = \vi \Xi \vi \Theta({\color{red} \vi x(t)}), \tag{{\color{red}IC}} \label{eq:iso-sindy-constraint}
+			\end{equation}
+			\item Constraint \textbf{explicitly} defining state -- analytically and computationally more tractable:
+			\begin{equation}
+				\derivOp t {\color{red}\vi x(t)} = \vi \Xi \vi \Theta({\color{green} \vi x\meas(t)}) \tag{{\color{green}EC}} \label{eq:eso-sindy-constraint}
+			\end{equation}
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Relaxation Through Lagrangian}
+
+	\begin{itemize}
+		\item We relax the hard constraint \eqref{eq:iso-sindy-constraint} or \eqref{eq:eso-sindy-constraint} by introducing corresponding Lagrange multipliers $\vi p \in L^2([0,T], \R^n)$
+		\item In the \emph{implicit} case the relaxation results in
+		\begin{equation}
+			\lagr(\vi \Xi, \vi x, \vi p) = \frac 1 2 \norm{\vi x - \vi x\meas}_2^2 + \alpha\reg R(\vi \Xi) + \int_0^T \vi p(t) \dotp \brackets{\derivOp t \vi x(t) - \vi \Xi \Theta(\vi x(t))} \sdd t \tag{IL} \label{eq:iso-sindy-lagr}
+		\end{equation}
+		\item Minimization \eqref{eq:so-sindy-loss} + \eqref{eq:iso-sindy-constraint} (or \eqref{eq:eso-sindy-constraint}) reformulated as a saddle-point problem of $\lagr(\vi \Xi, \vi x, \vi p)$
+		\item Minimizer of \eqref{eq:so-sindy-loss} + \eqref{eq:iso-sindy-constraint} solves \eqref{eq:iso-sindy-lagr}, and analogously for \eqref{eq:eso-sindy-constraint} $\implies$ finding a saddle-point of \eqref{eq:iso-sindy-lagr} gives a candidate for a minimizer 
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Criticality Conditions of $\lagr(\vi \Xi, \vi x, \vi p)$ for ISO-SINDy}
+	\begin{itemize}
+		\item $\partialOp{\vi p} \lagr(\vi \Xi, \vi x, \vi p) = 0$ gives back \eqref{eq:iso-sindy-constraint} with initial condition (IC) $\vi x(0) = \vi x\meas(0)$
+		\item Similarly, $\partialOp{\vi x} \lagr(\vi \Xi, \vi x, \vi p) = 0$ computes to
+		\begin{equation}
+			\int_0^T \brackets{\vi x(t) - \vi x\meas(t) - \derivOp{t} \vi p(t) - \frac{\partial^*}{\partial \vi x} \vi \Theta(\vi x(t)) \vi \Xi\Tr \vi p(t)} \dotp \vi h(t) = \parentheses{\vi p(t) \dotp \vi h(t)}_0^T
+		\end{equation}
+		for an arbitrary test function $\vi h \in L^2([0,T], \R^n)$
+		\item Functions with compact support, i.e., $\mathcal C_c((0,T), \R^n)$, are dense in $L^2([0,T], \R^n)$, thus equivalently $\forall t \in [0,T]$:
+		\begin{equation}
+			\derivOp{t} \vi p(t) + \frac{\partial^*} {\partial \vi x} \vi \Theta(\vi x(t)) \vi \Xi\Tr \vi p(t) = \vi x(t)  - \vi x\meas(t) \tag{IL-$\vi p$} \label{eq:iso-lagr-grad-x}
+		\end{equation}
+		with terminal condition $\vi p(T) = \vi 0$
+		\item Lastly,
+		\begin{equation}
+			\partialOp{\vi \Xi} \lagr(\vi \Xi, \vi x, \vi p) = \alpha\reg \partialOp{\vi \Xi} R(\vi \Xi) - \int_0^T \vi p(t) \vi \Theta(\vi x(t))\Tr \sdd t \tag{IL-$\vi \Xi$} \label{eq:iso-lagr-grad-xi}
+		\end{equation}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Numerical Algorithm for \eqref{eq:iso-sindy-lagr}}
+	Criticality conditions of $\lagr(\vi \Xi, \vi x, \vi p)$ allow us to iteratively solve the saddle-point problem \eqref{eq:iso-sindy-lagr}:
+	\begin{enumerate}
+		\item Obtain an estimate of suitable parameters $\vi \Xi$
+		\item Solve the state ODE \eqref{eq:iso-sindy-constraint} \emph{forward} in time on $[0,T]$ with initial condition $\vi x(0) = \vi x\meas(0)$
+		\item Solve the adjoint ODE \eqref{eq:iso-lagr-grad-x} \emph{backward} in time on $[0,T]$ with terminal condition $\vi p(T) = \vi 0$
+		\item Compute the gradient $\pDeriv{\lagr}{\vi \Xi}$ by \eqref{eq:iso-lagr-grad-xi} using calculated $\vi x$ and $\vi p$
+		\item Perform a step of a chosen gradient-based method using $\pDeriv{\lagr}{\vi \Xi}$, and continue with step 1
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Adjoint Sensitivity Method I}
+	\begin{itemize}
+		\item In the context of \eqref{eq:iso-sindy-constraint} let $J(\vi \Xi) = \int_0^T \frac 1 2  \norm{\vi x(t, \Xi) - \vi x\meas(t)}_2^2 \sdd t$ $\implies$
+		$$
+		\pDeriv{L}{\vi \Xi} = \pDeriv{J}{\vi \Xi} + \alpha\reg \pDeriv{R}{\vi \Xi}
+		$$
+		\item By introducing (arbitrary) Lagrange multipliers $\vi p(t)$ we may avoid computing $\pDeriv{\vi x(t, \vi \Xi)}{\vi \Xi}$:
+		\begin{align}
+			\pDeriv{J}{\vi \Xi} &= \int_0^T (\vi x(t,\vi \Xi) - \vi x\meas(t)) \pDeriv{\vi x(t, \vi \Xi)}{\vi \Xi} \sdd t \\
+				&= \int_0^T \Big[
+					(\vi x(t,\vi \Xi) - \vi x\meas(t)) \pDeriv{\vi x(t, \vi \Xi)}{\vi \Xi} +
+					\vi p(t) \dotp \overbrace{\Big(
+						\partialOp{t} \brackets{\pDeriv{\vi x(t, \vi \Xi)} {\vi \Xi}} - \pDeriv{\vi f_{\vi \Xi}(\vi x)}{\vi x} \pDeriv{\vi x(t, \vi \Xi)} {\vi \Xi} - \pDeriv{\vi f_{\vi \Xi}(\vi x)} {\vi \Xi}
+					\Big)}^{{}= 0}
+				\Big] \sdd t \\
+				&= \int_0^T \parentheses{
+					- \vi p(t) \dotp \pDeriv{\vi f_{\vi \Xi}(\vi x)}{\vi \Xi} + \brackets{
+						(\vi x(t) - \vi x\meas(t)) - \vi p(t) \dotp \pDeriv{\vi f_{\vi \Xi}(\vi x)}{\vi x} - \frac{\partial^* \vi p(t)}{\partial t}
+					} \pDeriv{\vi x(t, \vi \Xi)} {\vi \Xi}
+				} \sdd t \\
+				&\quad\;{}+\big[\vi p(t) \dotp \pDeriv{\vi x(t, \vi \Xi)}{\vi \Xi}\big]_0^T
+		\end{align}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Adjoint Sensitivity Method II}
+	
+	\begin{itemize}
+		\item Requiring $\vi p(t)$, such that
+		\begin{equation}
+			\vi x(t) - \vi x\meas(t) - \vi p(t) \dotp \pDeriv{\vi f_{\vi \Xi}(\vi x)}{\vi x} - \frac{\partial^* \vi p(t)}{\partial t} = 0
+		\end{equation}
+		gives us equation \eqref{eq:iso-lagr-grad-x}
+		\item Terminal condition $\vi p(T) = 0$ follows from vanishing the boundary term
+		\item The gradient $\pDeriv{L}{\vi \Xi}$ is again given by \eqref{eq:iso-lagr-grad-xi}, i.e.,
+		\begin{equation}
+			\pDeriv{L}{\vi \Xi} = \alpha\reg \pDeriv{R}{\vi \Xi} - \int_0^T \vi p(t) \dotp \pDeriv{\vi f_{\vi \Xi}}{\vi \Xi} \sdd t
+		\end{equation}
+		\item Concretely, differentiability of the time-$t$ solution map $(\vi x_0, \vi \Xi) \mapsto \vi x(t; \vi \Xi, \vi x_0)$ follows the properties of $\vi f_{\vi \Xi}$ if there exists a unique solution of the IVP for such $t$
+		\item Justifies the alternating structure of the proposed algorithm
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{ESO-SINDy}
+
+	\begin{itemize}
+		\item ISO-SINDy \eqref{eq:so-sindy-loss} + \eqref{eq:iso-sindy-constraint} prescribes a highly non-convex optimization problem (that is very difficult to solve)
+		\item On the other hand, \eqref{eq:eso-sindy-constraint} is \textbf{linear} in both $\vi \Xi$ and $\vi x$
+		\item As such, ESO-SINDy is \emph{convex} and has a unique minimum
+		\item ESO-SINDy is significantly more tractable numerically:
+		\begin{equation} \tag{EL} \label{eq:eso-lagr-grad}
+			\left.\begin{aligned}
+				\derivOp{t} \vi x(t) &= \vi \Theta(\vi x\meas(t)), \\
+				\derivOp{t} \vi p(t) &= \vi x(t) - \vi x\meas(t), \\
+				\partialOp{\vi \Xi} \lagr(\vi \Xi, \vi x, \vi p) &= \alpha\reg \pDeriv{R}{\vi \Xi} - \int_0^T \vi p(t) \vi \Theta(\vi x\meas(t)) \sdd t
+			\end{aligned}\quad \right\}
+		\end{equation}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+	\frametitle{Function Choices in Practice}
+	\begin{itemize}
+		\item For State-Optimized SINDy we need differentiable regularizer $R$
+		\item Often used for the regularizer:
+		\begin{itemize}
+			\item squared $L_2$-norm (Frobenius): $R(\vi \Xi) = \norm{\vi \Xi}_2^2 = \sum_{i = 1}^{n \cdot p} \Xi_i^2$
+			\item smoothed $L_1$-norm: $R(\vi \Xi) = \sum_{i = 1}^{n \cdot p} \norm{\Xi_i}_{s_1}$, where $\norm{y}_{s_1} = \sqrt{y^2 + \ve}$ for small $\ve > 0$
+			\item smoothed $L_0$-norm: $R(\vi \Xi) = \sum_{i = 1}^{n \cdot p} \norm{\Xi_i}_{s_0}$, where $\norm{y}_{s_0} = 1 - \ee^{-\frac 1 2 \sigma y^2}$ for $\sigma > 0$
+		\end{itemize}
+		\item For the optimizer, we consider:
+		\begin{itemize}
+			\item \verb|GD| -- Gradient descent
+			\item \verb|BB| -- Barzilai--Borwein method (quasi-Newton)
+			\item \verb|AdaBB| -- Adaptive Barzilai--Borwein method
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{ESO-SINDy: Van der Pol Oscillator}
+	
+	As a benchmark identification problem for ESO-SINDy, we shall use the \emph{van der Pol} oscillator
+	\begin{align}
+		\derivOp{t} x(t) &= \mu \cdot \brackets{x(t) - \frac 1 3 x^3(t) - y(t)}, \\
+		\derivOp{t} y(t) &= \frac 1 \mu x(t),
+	\end{align}
+	such that
+	\begin{itemize}
+		\item $\mu = 1.5$;
+		\item initial condition $[x_0, y_0] = [1, 2]$;
+		\item maximum time $T = 20$; % sampling freq
+		\item polynomials up to 3rd order in $\vi \Theta$;
+		\item $\alpha\reg = 0.1$ with squared $L^2$ norm regularizer;
+		\item adaptive Barzilai--Borwein optimizer.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{ESO-SINDy: Van der Pol Oscillator}
+
+	\begin{figure}
+		\includegraphics[width=0.8\textwidth]{figures/vdp_single_large_ESO.pdf}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{ISO-SINDy: Simple Example}
+
+	\vfill
+	\emph{TODO: Add one of the "trivial" examples for ISO-SINDy with available $\lagr$ landscape}
+	\vfill
+\end{frame}
+
+\section{Conclusions}
+
+\begin{frame}
+	\frametitle{Conclusions}
+	\textbf{Main results:}
+	\begin{itemize}
+		\item We have given an overview on methods of derivative-free SINDy
+		\item Introduced a novel approach, motivated by ideas from optimal control and sensitivity analysis
+		\item Implemented a package in Julia and provided several numerical examples for both variants of SO-SINDy
+	\end{itemize}
+
+	\vfill
+
+	\textbf{Future directions:}
+	\begin{itemize}
+		\item Study and improve the numerics of both ISO- and ESO-SINDy
+		\item Inspect the alternative \emph{discretize-then-optimize} approach
+		\begin{itemize}
+			\item In particular, the relationship of ESO-SINDy and RK-SINDy
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\end{document}
+%=====================================================================

@@ -1,0 +1,73 @@
+% Written by Kristian Bredies and Dirk Lorenz, 2005
+%            Christian Clason, 2014,2021
+
+\DeclareOptionBeamer{german}{\PassOptionsToPackage{german}{beamerouterthemeidelab}}
+\DeclareOptionBeamer{font}{\def\beamer@idealab@font{#1}}
+\ExecuteOptionsBeamer{font=fira}
+\ProcessOptionsBeamer
+
+\usecolortheme{idealab}
+\useoutertheme{idealab}
+\useinnertheme{rectangles}
+
+%% Fonts
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\usefonttheme{professionalfonts}
+
+\def\beamer@idealab@fontfira{fira}
+\def\beamer@idealab@fontmyriad{myriad}
+\def\beamer@idealab@fontnoto{noto}
+
+% MyriadPro for text and math (with fallback Euler for symbols)
+\ifx\beamer@idealab@font\beamer@idealab@fontmyriad%
+    \RequirePackage{eulervm}
+    \RequirePackage[onlytext,lf]{MyriadPro}
+    \RequirePackage[LGRgreek,defaultmathsizes,italic,mathaccents]{mathastext}
+    \DeclareMathAlphabet\mathbb{U}{dsss}{m}{n}
+    \DeclareSymbolFont{euler}{U}{zeur}{m}{n}
+    \DeclareMathSymbol{\partial}{\mathord}{euler}{64}
+    \RequirePackage[scaled]{beramono}
+\fi
+% Noto Sans for text, Noto Math for math (requires texlive2021)
+\ifx\beamer@idealab@font\beamer@idealab@fontnoto%
+    \usepackage[sfdefault,mono,scale=0.95,pf,osf,vvarbb]{notomath}
+\fi%
+% default: Fira Sans for text and newtxsf for math
+\ifx\beamer@idealab@font\beamer@idealab@fontfira%
+    \usepackage[sfdefault,vvarbb,scaled=0.95]{notomath}
+    \usepackage[book,medium,scaled=0.85,sfdefault]{FiraSans}
+    \RequirePackage[scaled=0.85]{FiraMono}
+\fi%
+
+\RequirePackage{tikz}
+
+% define some standard environments
+\newenvironment{bleq}       % block equation
+{ \begin{beamercolorbox}{palette secondary}\begin{equation}}%
+{ \end{equation} \end{beamercolorbox} }
+\newenvironment{nbleq}[1]   % named block equation
+{\begin{beamercolorbox}{block title}\parbox[c][3.25ex]{\textwidth}{\usebeamerfont{block title}~#1\vphantom{pT}}\end{beamercolorbox}%
+    \vspace*{-0.2mm}\begin{beamercolorbox}{block body}\begin{equation}}%
+{\end{equation}\end{beamercolorbox}}
+
+\makeatletter
+\define@key{beamerframe}{c}[true]{% centered
+	\beamer@frametopskip=0pt plus 1fill\relax%
+	% \beamer@framebottomskip=0pt plus 1.5fill\relax%
+	\beamer@framebottomskip=0pt plus 1fill\relax%
+}
+\makeatother
+
+\AtBeginSection{%
+	\begin{frame}[c,plain]%
+		\begin{beamercolorbox}[sep=12pt,shadow=true,center]{block title}%
+			\color{black}\huge\bfseries\insertsectionhead\par%
+		\end{beamercolorbox}%
+	\end{frame}
+}
+
+\setbeamertemplate{itemize item}{\raise0.5pt\hbox{\donotcoloroutermaths$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}[square]
+
+\mode<all>
