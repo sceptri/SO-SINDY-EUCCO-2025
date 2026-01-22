@@ -456,9 +456,9 @@
 		\item ESO-SINDy is significantly more tractable numerically:
 		\begin{equation} \tag{{\color{green}ESO}} \label{eq:eso-lagr-grad}
 			\left.\begin{aligned}
-				\derivOp{t} \vi x(t) &= \vi \Theta(\vi x\meas(t)), & \vi x(0) &= \vi x\meas(0), \\
+				\derivOp{t} \vi x(t) &= \vi \Xi \vi \Theta(\vi x\meas(t)), & \vi x(0) &= \vi x\meas(0), \\
 				\derivOp{t} \vi p(t) &= \vi x(t) - \vi x\meas(t), & \vi p(T) &= \vi 0,  \\
-				\pDeriv{L}{\vi \Xi} &= \alpha\reg \pDeriv{R}{\vi \Xi} - \int_0^T \vi p(t) \vi \Theta(\vi x\meas(t)) \sdd t &&
+				\pDeriv{L}{\vi \Xi} &= \alpha\reg \pDeriv{R}{\vi \Xi} - \int_0^T \vi p(t) \vi \Theta(\vi x\meas(t))\Tr \sdd t &&
 			\end{aligned}\quad \right\}
 		\end{equation}
 		\item Closely related to RK-SINDy if appropriately discretized in conjunction with Runge-Kutta method
